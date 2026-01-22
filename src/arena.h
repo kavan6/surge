@@ -6,28 +6,29 @@
 
 class ArenaAllocator {
 public:
-    inline explicit ArenaAllocator(size_t bytes) : size(bytes) 
-    {
-        buffer = static_cast<std::byte*>(malloc(size));
-        offset = buffer;
-    }
+    inline explicit ArenaAllocator(std::size_t size)
+        : _buffer(static_cast<std::byte*>(::operator new (size)))
+        , _capacity(size), _offset(0) 
+        {}
 
     template<typename T>
-    T* alloc();
+    T* allocate();
 
-    inline ArenaAllocator(const ArenaAllocator& other) = delete;
+    void reset();
 
-    inline ArenaAllocator operator=(const ArenaAllocator& other) = delete;
+    ArenaAllocator(const ArenaAllocator&) = delete;
 
-    inline ~ArenaAllocator()
+    ArenaAllocator(ArenaAllocator&&) = delete;
+
+    ~ArenaAllocator()
     {
-        free(buffer);
+        ::operator delete(_buffer);
     }
 
 private:
-    size_t size;
-    std::byte* buffer;
-    void* offset;
+    std::byte* _buffer;
+    std::size_t _capacity;
+    std::size_t _offset;
 };
 
 #endif
