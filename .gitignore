@@ -1,0 +1,8 @@
+*.txt
+*.asm
+*.log
+*.vscode
+*.exe
+*.pdb
+*.sg
+build/
