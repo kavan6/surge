@@ -11,7 +11,11 @@ enum class TokenType
     close_paren,
     ident,
     let,
-    eq
+    eq,
+    add,
+    mul,
+    sub,
+    div
 };
 
 #endif

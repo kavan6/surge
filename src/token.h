@@ -6,6 +6,10 @@
 #define OPEN_PAREN '('
 #define CLOSE_PAREN ')'
 #define EQUALS '='
+#define ADD '+'
+#define MUL '*'
+#define SUB '-'
+#define DIV '/'
 
 #include <string>
 #include <optional>

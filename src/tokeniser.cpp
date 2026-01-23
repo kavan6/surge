@@ -39,6 +39,30 @@ std::vector<Token> Tokeniser::tokenise()
             tokens.push_back(Token{TokenType::eq});
             continue;
         }
+        else if (peek().value() == ADD)
+        {
+            consume();
+            tokens.push_back(Token{TokenType::add});
+            continue;
+        }
+        else if (peek().value() == MUL)
+        {
+            consume();
+            tokens.push_back(Token{TokenType::mul});
+            continue;
+        }
+        else if (peek().value() == SUB)
+        {
+            consume();
+            tokens.push_back(Token{TokenType::sub});
+            continue;
+        }
+        else if (peek().value() == DIV)
+        {
+            consume();
+            tokens.push_back(Token{TokenType::div});
+            continue;
+        }
         else if (peek().value() == NEW_LINE)
         {
             consume();
