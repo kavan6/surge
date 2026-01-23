@@ -20,6 +20,8 @@ private:
 
     const Token consume();
 
+    int getBindingPower(TokenType type);
+
     ArenaAllocator _allocator;
 
 public:
@@ -28,7 +30,9 @@ public:
         , _allocator(1024 * 1024 * 4) // 4mb
         {}
 
-    std::optional<NodeExpr*> parseExpr();
+    std::optional<NodeExpr*> parsePrimary();
+
+    std::optional<NodeExpr*> parseExpr(int minBindingPower = 0);
 
     std::optional<NodeStmt*> parseStmt();
 

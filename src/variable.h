@@ -3,9 +3,9 @@
 
 struct Variable
 {
-    size_t stackLoc;
+    int stackLoc;
 
-    inline explicit Variable (size_t LOCATION) : stackLoc(LOCATION) {}
+    inline explicit Variable (int LOCATION) : stackLoc(LOCATION) {}
 };
 
 

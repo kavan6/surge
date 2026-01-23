@@ -36,7 +36,7 @@ int main(int argc, const char* argv[])
     Generator generator{prog.value()};
 
     {
-        std::fstream file("../out.asm", std::ios::out);
+        std::fstream file("out.asm", std::ios::out);
         file << generator.genProg();
     }
 

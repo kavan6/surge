@@ -15,7 +15,7 @@ class Generator
 private:
     const NodeProg* prog;
     std::stringstream output;
-    size_t stackSize { 0 };
+    int stackSize { 0 };
     std::unordered_map<std::string, Variable> vars {};
 
     void push(const std::string& reg);
@@ -40,13 +40,17 @@ public:
 
     void writeOutput(const std::string& str);
 
+    void writeOutputQWORD(const std::string& base, int offset);
+
     bool hasVar(const std::string& label) const;
 
     void insertVar(const std::string& label, const Variable& v);
 
+    void writeOutputOperator(TokenType op);
+
     std::optional<Variable> getVar(const std::string& label) const;
 
-    size_t getStackSize() const;
+    int getStackSize() const;
 };
 
 #endif

@@ -15,7 +15,54 @@ void Generator::writeOutput(const std::string& str)
     output << str;
 }
 
-size_t Generator::getStackSize() const
+void Generator::writeOutputQWORD(const std::string& base, int offset)
+{
+    std::stringstream ss;
+    ss << "QWORD [" << base;
+
+    if (offset >= 0)
+        ss << " + " << offset;
+    else if (offset < 0)
+        ss << " - " << -offset;
+
+    ss << "]";
+    writeOutput(ss);
+}
+
+void Generator::writeOutputOperator(TokenType op)
+{
+    switch (op)
+    {
+        case TokenType::add:
+            {
+                writeOutput("\tadd rax, rbx\n");
+            }
+            break;
+        case TokenType::sub:
+            {
+                writeOutput("\tsub rax, rbx\n");
+            }
+            break;
+        case TokenType::mul:
+            {
+                writeOutput("\timul rax, rbx\n");
+            }
+            break;
+        case TokenType::div:
+            {
+                writeOutput("\tcqo\n");
+                writeOutput("tidiv rbx\n");
+            }
+            break;
+        default:
+            {
+                std::cerr << "Unsupported binary operator\n" << std::endl;
+                exit(EXIT_FAILURE);
+            }
+    }
+}
+
+int Generator::getStackSize() const
 {
     return stackSize;
 }
@@ -28,8 +75,7 @@ void Generator::genExpr(const NodeExpr* expr)
         ExprVisitor(Generator* GEN) : gen(GEN) {}
         void operator()(const NodeExprIntLit* exprIntLit) const
         {
-            std::string str {"\tmov rax, " + exprIntLit->intLit.getValue().value() + '\n'};
-            gen->writeOutput(str);
+            gen->writeOutput("\tmov rax, " + exprIntLit->intLit.getValue().value() + '\n');
             gen->push("rax");
         }
         void operator()(const NodeExprIdent* exprIdent) const
@@ -39,14 +85,28 @@ void Generator::genExpr(const NodeExpr* expr)
                 std::cerr << "Undeclared identifier: " << exprIdent->ident.getValue().value() << std::endl;
                 exit(EXIT_FAILURE);
             }
-            const auto var = gen->getVar(exprIdent->ident.getValue().value());
-            std::stringstream offset;
-            offset << "QWORD [rsp + " << (gen->getStackSize() - var.value().stackLoc - 1) * 8 << ']';
-            gen->push(offset.str());
+            auto var = gen->getVar(exprIdent->ident.getValue().value()).value();
+
+            std::stringstream ss;
+            ss  << "\tmov rax, ";
+            gen->writeOutput(ss);
+            gen->writeOutputQWORD("rsp", (gen->getStackSize() - 1 - var.stackLoc) * 8);
+            gen->writeOutput("\n");
+
+            gen->push("rax");
         }
         void operator()(const NodeBinExpr* binExpr) const
         {
-            assert(false);
+            gen->genExpr(binExpr->lhs);
+
+            gen->genExpr(binExpr->rhs);
+
+            gen->pop("rbx");
+            gen->pop("rax");
+
+            gen->writeOutputOperator(binExpr->op);
+
+            gen->push("rax");
         }
     };
 
@@ -63,9 +123,9 @@ void Generator::genStmt(const NodeStmt* stmt)
         void operator()(const NodeStmtExit* stmtExit) const
         {
             gen->genExpr(stmtExit->expr);
+            gen->pop("rdi");
             gen->writeOutput("\tmov rax, 60\n");
-            gen->pop("rax");
-            gen->writeOutput("\tsyscall\n");
+            gen->writeOutput("\tsyscall\n\n");
         }
         void operator()(const NodeStmtLet* stmtLet) const
         {
@@ -74,8 +134,21 @@ void Generator::genStmt(const NodeStmt* stmt)
                 std::cerr << "Identifier already used: " << stmtLet->identifier.getValue().value() << std::endl;
                 exit(EXIT_FAILURE);
             }
-            gen->insertVar(stmtLet->identifier.getValue().value(), Variable { gen->getStackSize() });
+            gen->push("0");
+
+            gen->insertVar(
+                stmtLet->identifier.getValue().value(), 
+                Variable { gen->getStackSize() }
+            );
             gen->genExpr(stmtLet->expr);
+
+            gen->pop("rax");
+
+            std::stringstream ss;
+            ss  << "\tmov ";
+            gen->writeOutput(ss);
+            gen->writeOutputQWORD("rsp", (gen->getStackSize() - 1 - gen->getVar(stmtLet->identifier.getValue().value())->stackLoc) * 8);
+            gen->writeOutput(", rax\n");
         }
     };
 
@@ -85,15 +158,18 @@ void Generator::genStmt(const NodeStmt* stmt)
 
 void Generator::genStart()
 {
-    writeOutput("global _start\n");
-    writeOutput("start:\n");
+    writeOutput("bits 64\n");
+    writeOutput("default rel\n\n");
+    writeOutput("section .text\n");
+    writeOutput("global _start\n\n");
+    writeOutput("_start:\n");
 }
 
 void Generator::genExit()
 {
     writeOutput("\tmov rax, 60\n");
     writeOutput("\tmov rdi, 0\n");
-    writeOutput("\tsyscall\n");
+    writeOutput("\tsyscall\n\n");
 }
 
 const std::string Generator::genProg()

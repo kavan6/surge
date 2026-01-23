@@ -8,33 +8,17 @@
 
 struct NodeExpr;
 
-struct NodeBinExprAdd
-{
-    NodeExpr* lhs;
-    NodeExpr* rhs;
-
-    inline explicit NodeBinExprAdd(NodeExpr* LHS, NodeExpr* RHS) 
-        : lhs(std::move(LHS))
-        , rhs(std::move(RHS)) {}
-};
-
-struct NodeBinExprMul
-{
-    NodeExpr* lhs;
-    NodeExpr* rhs;
-
-    inline explicit NodeBinExprMul(NodeExpr* LHS, NodeExpr* RHS) 
-        : lhs(std::move(LHS))
-        , rhs(std::move(RHS)) {}
-};
-
 struct NodeBinExpr
 {
-    std::variant<NodeBinExprAdd*, NodeBinExprMul*> var;
+    NodeExpr* lhs;
+    NodeExpr* rhs;
 
-    inline explicit NodeBinExpr(NodeBinExprAdd* ADD) : var(std::move(ADD)) {}
+    TokenType op;
 
-    inline explicit NodeBinExpr(NodeBinExprMul* MUL) : var(std::move(MUL)) {}
+    inline explicit NodeBinExpr(NodeExpr* LHS, NodeExpr* RHS, TokenType OP)
+        : lhs(std::move(LHS))
+        , rhs(std::move(RHS))
+        , op(OP) {}
 };
 
 struct NodeExprIntLit
@@ -53,11 +37,13 @@ struct NodeExprIdent
 
 struct NodeExpr
 {
-    std::variant<NodeExprIntLit*, NodeExprIdent*, NodeBinExpr*> var;
+    std::variant<NodeExprIdent*, NodeExprIntLit*, NodeBinExpr*> var;
 
     inline explicit NodeExpr(NodeExprIntLit* LIT) : var(std::move(LIT)) {}
 
     inline explicit NodeExpr(NodeExprIdent* IDENT) : var(std::move(IDENT)) {}
+
+    inline explicit NodeExpr(NodeBinExpr* BIN) : var(std::move(BIN)) {}
 };
 
 struct NodeStmtExit
