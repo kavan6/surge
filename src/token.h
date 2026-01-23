@@ -1,15 +1,15 @@
 #ifndef TOKEN_H
 #define TOKEN_H
 
-#define SEMI_COLON ';'
-#define NEW_LINE '\n'
-#define OPEN_PAREN '('
-#define CLOSE_PAREN ')'
-#define EQUALS '='
-#define ADD '+'
-#define MUL '*'
-#define SUB '-'
-#define DIV '/'
+constexpr char SEMI_COLON = ';';
+constexpr char NEW_LINE = '\n';
+constexpr char OPEN_PAREN = '(';
+constexpr char CLOSE_PAREN = ')';
+constexpr char EQUALS = '=';
+constexpr char ADDITION = '+';
+constexpr char MULTIPLICATION = '*';
+constexpr char SUBTRACTION = '-';
+constexpr char DIVISION = '/';
 
 #include <string>
 #include <optional>

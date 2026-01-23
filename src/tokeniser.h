@@ -16,7 +16,7 @@ private:
     size_t index {0};
     size_t lineIndex {1};
 
-    [[nodiscard]] const std::optional<char> peek(int offset = 0) const;
+    [[nodiscard]] const std::optional<char> peek(int offset = 0) const; 
 
     const char consume();
 public:

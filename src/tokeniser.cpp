@@ -8,72 +8,91 @@ std::vector<Token> Tokeniser::tokenise()
 
     std::string buffer;
 
-    while(peek().has_value())
+    while(auto ch = peek())
     {
-        if (std::isspace(peek().value()))
+        char c = ch.value();
+
+        if (std::isspace(c))
         {
             consume();
             continue;
         }
-        else if (peek().value() == OPEN_PAREN)
+
+        switch(c)
         {
-            consume();
-            tokens.push_back(Token{TokenType::open_paren});
-            continue;
+            case NEW_LINE:
+                {
+                    consume();
+                    lineIndex = 1;
+                    lines++;
+                    continue;
+                }
+                break;
+            case OPEN_PAREN:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::open_paren});
+                    continue;
+                }
+                break;
+            case CLOSE_PAREN:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::close_paren});
+                    continue;
+                }
+                break;
+            case SEMI_COLON:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::semi});
+                    continue;
+                }
+                break;
+            case EQUALS:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::eq}); 
+                    continue;                  
+                }
+                break;
+            case ADDITION:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::add});
+                    continue;
+                }
+                break;
+            case MULTIPLICATION:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::mul});
+                    continue;
+                }
+                break;
+            case SUBTRACTION:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::sub});
+                    continue;
+                }
+                break;
+            case DIVISION:
+                {
+                    consume();
+                    tokens.push_back(Token{TokenType::div});
+                    continue;
+                }
+                break;
+            default:
+                break;
         }
-        else if (peek().value() == CLOSE_PAREN)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::close_paren});
-            continue;
-        }
-        else if (peek().value() == SEMI_COLON)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::semi});
-            continue;
-        }
-        else if (peek().value() == EQUALS)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::eq});
-            continue;
-        }
-        else if (peek().value() == ADD)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::add});
-            continue;
-        }
-        else if (peek().value() == MUL)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::mul});
-            continue;
-        }
-        else if (peek().value() == SUB)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::sub});
-            continue;
-        }
-        else if (peek().value() == DIV)
-        {
-            consume();
-            tokens.push_back(Token{TokenType::div});
-            continue;
-        }
-        else if (peek().value() == NEW_LINE)
-        {
-            consume();
-            lineIndex = 1;
-            lines++;
-            continue;
-        }
-        else if (std::isdigit(peek().value()))
+
+        if (std::isdigit(c))
         {
             buffer.clear();
             buffer.push_back(consume());
+            
             while (peek().has_value() && std::isdigit(peek().value()))
             {
                 buffer.push_back(consume());
@@ -82,10 +101,11 @@ std::vector<Token> Tokeniser::tokenise()
             buffer.clear();
             continue;
         }
-        else if (std::isalpha(peek().value()))
+        else if (std::isalpha(c))
         {
             buffer.clear();
             buffer.push_back(consume());
+
             while (peek().has_value() && std::isalnum(peek().value()))
             {
                 buffer.push_back(consume());
