@@ -5,6 +5,7 @@
 #include <sstream>
 #include <iostream>
 #include <unordered_map>
+#include <assert.h>
 
 #include "node.h"
 #include "variable.h"
@@ -12,7 +13,7 @@
 class Generator
 {
 private:
-    const NodeProg prog;
+    const NodeProg* prog;
     std::stringstream output;
     size_t stackSize { 0 };
     std::unordered_map<std::string, Variable> vars {};
@@ -21,11 +22,11 @@ private:
 
     void pop(const std::string& reg);
 public:
-    inline explicit Generator(NodeProg PROG) : prog(std::move(PROG)) {}
+    inline explicit Generator(NodeProg* PROG) : prog(std::move(PROG)) {}
 
-    void genExpr(const NodeExpr& expr);
+    void genExpr(const NodeExpr* expr);
 
-    void genStmt(const NodeStmt& stmt);
+    void genStmt(const NodeStmt* stmt);
 
     void genStart();
 

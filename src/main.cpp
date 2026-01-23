@@ -25,7 +25,7 @@ int main(int argc, const char* argv[])
     std::vector<Token> tokens{ tokeniser.tokenise() };
     
     Parser parser(std::move(tokens));
-    std::optional<NodeProg> prog = parser.parseProg();
+    std::optional<NodeProg* > prog = parser.parseProg();
 
     if (!prog.has_value())
     {

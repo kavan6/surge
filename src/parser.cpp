@@ -15,15 +15,31 @@ const Token Parser::consume()
     return t;
 }
 
-std::optional<NodeExpr> Parser::parseExpr()
+std::optional<NodeExpr*> Parser::parseExpr()
 {
     if (peek().has_value() && peek().value().getType() == TokenType::int_lit)
     {
-        return NodeExpr { NodeExprIntLit { consume() } };
+        NodeExprIntLit* nodeExprIntLit = _allocator.allocate<NodeExprIntLit>(
+            consume()
+        );
+
+        NodeExpr* nodeExpr = _allocator.allocate<NodeExpr>(
+            nodeExprIntLit
+        );
+
+        return nodeExpr;
     }
     else if (peek().has_value() && peek().value().getType() == TokenType::ident)
     {
-        return NodeExpr { NodeExprIdent { consume() } };
+        NodeExprIdent* nodeExprIdent = _allocator.allocate<NodeExprIdent>(
+            consume()
+        );
+
+        NodeExpr* nodeExpr = _allocator.allocate<NodeExpr>(
+            nodeExprIdent
+        );
+
+        return nodeExpr;
     }
     else
     {
@@ -31,18 +47,20 @@ std::optional<NodeExpr> Parser::parseExpr()
     }
 }
 
-std::optional<NodeStmt> Parser::parseStmt()
+std::optional<NodeStmt*> Parser::parseStmt()
 {
-    if (peek().value().getType() == TokenType::_exit && 
-        peek(1).has_value() && 
-        peek(1).value().getType() == TokenType::open_paren)
+    if (peek().has_value() && peek().value().getType() == TokenType::_exit && 
+        peek(1).has_value() && peek(1).value().getType() == TokenType::open_paren)
     {
         consume();
         consume();
-        std::optional<NodeStmtExit> stmtExit;
+        std::optional<NodeStmtExit*> optStmtExit;
         if (auto exprNode = parseExpr())
         {
-            stmtExit.emplace(exprNode.value());
+            NodeStmtExit* nodeStmtExit = _allocator.allocate<NodeStmtExit>(
+                exprNode.value()
+            );
+            optStmtExit.emplace(nodeStmtExit);
         }
         else
         {
@@ -67,7 +85,11 @@ std::optional<NodeStmt> Parser::parseStmt()
             std::cerr << "Expected ';'" << std::endl;
             exit(EXIT_FAILURE);
         }
-        return NodeStmt { stmtExit.value() };
+        NodeStmt* nodeStmt = _allocator.allocate<NodeStmt>(
+            optStmtExit.value()
+        );
+
+        return nodeStmt;
     }
     else if (peek().has_value() && peek().value().getType() == TokenType::let &&
              peek(1).has_value() && peek(1).value().getType() == TokenType::ident &&
@@ -79,10 +101,14 @@ std::optional<NodeStmt> Parser::parseStmt()
 
         consume();
 
-        std::optional<NodeStmtLet> stmtLet;
+        std::optional<NodeStmtLet*> optStmtLet;
         if (auto exprNode = parseExpr())
         {
-            stmtLet.emplace(NodeStmtLet{ ident, exprNode.value() });
+            NodeStmtLet* nodeStmtLet = _allocator.allocate<NodeStmtLet>(
+                ident,
+                exprNode.value()
+            );
+            optStmtLet.emplace(nodeStmtLet);
         }
         else
         {
@@ -98,7 +124,12 @@ std::optional<NodeStmt> Parser::parseStmt()
             std::cerr << "Expected ';'" << std::endl;
             exit(EXIT_FAILURE);
         }
-        return NodeStmt {stmtLet.value()};
+        
+        NodeStmt* nodeStmt = _allocator.allocate<NodeStmt>(
+            optStmtLet.value()
+        );
+
+        return nodeStmt;
     }
     else
     {
@@ -106,15 +137,18 @@ std::optional<NodeStmt> Parser::parseStmt()
     }
 }
 
-std::optional<NodeProg> Parser::parseProg()
+std::optional<NodeProg*> Parser::parseProg()
 {
-    std::vector<NodeStmt> stmts;
-    NodeProg prog { stmts };
+    std::vector<NodeStmt*> stmts;
+    NodeProg* nodeProg = _allocator.allocate<NodeProg>(
+        stmts
+    );
+
     while (peek().has_value())
     {
         if (auto stat = parseStmt())
         {
-            prog.stmts.push_back(stat.value());
+            nodeProg->stmts.push_back(stat.value());
         }
         else
         {
@@ -122,5 +156,5 @@ std::optional<NodeProg> Parser::parseProg()
             exit(EXIT_FAILURE);
         } 
     }
-    return prog;
+    return nodeProg;
 }

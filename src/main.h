@@ -11,6 +11,5 @@
 #include "tokeniser.h"
 #include "parser.h"
 #include "generator.h"
-#include "arena.h"
 
 #endif

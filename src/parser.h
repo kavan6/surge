@@ -7,6 +7,7 @@
 
 #include "token.h"
 #include "node.h"
+#include "arena.h"
 
 class Parser
 {
@@ -19,14 +20,19 @@ private:
 
     const Token consume();
 
+    ArenaAllocator _allocator;
+
 public:
-    inline explicit Parser(const std::vector<Token>& TOKENS) : tokens(std::move(TOKENS)) {}
+    inline explicit Parser(const std::vector<Token>& TOKENS) 
+        : tokens(std::move(TOKENS))
+        , _allocator(1024 * 1024 * 4) // 4mb
+        {}
 
-    std::optional<NodeExpr> parseExpr();
+    std::optional<NodeExpr*> parseExpr();
 
-    std::optional<NodeStmt> parseStmt();
+    std::optional<NodeStmt*> parseStmt();
 
-    std::optional<NodeProg> parseProg();
+    std::optional<NodeProg*> parseProg();
 };
 
 #endif

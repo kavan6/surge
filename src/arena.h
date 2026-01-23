@@ -11,10 +11,29 @@ public:
         , _capacity(size), _offset(0) 
         {}
 
-    template<typename T>
-    T* allocate();
+    template<typename T, typename... Args>
+    T* allocate(Args&&... args)
+    {
+        std::size_t alignment { alignof(T) };
+        std::size_t size { sizeof(T) };
 
-    void reset();
+        void* pointer { _buffer + _offset };
+        std::size_t space { _capacity - _offset };
+        
+        if (std::align(alignment, size, pointer, space) == nullptr)
+        {
+            throw std::bad_alloc();
+        }
+
+        _offset = static_cast<std::byte*>(pointer) - _buffer + size;
+
+        return new (pointer) T(std::forward<Args>(args)...);
+    }
+
+    void reset()
+    {
+        _offset = 0;  
+    }
 
     ArenaAllocator(const ArenaAllocator&) = delete;
 
